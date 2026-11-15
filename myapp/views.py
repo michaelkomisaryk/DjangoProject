@@ -61,7 +61,6 @@ def echo(request):
         return JsonResponse(data)
     return JsonResponse({"message": "Only POST can send request"}, status=400)
 
-tasks = []
 
 @csrf_exempt
 def task_list(request):
@@ -75,7 +74,7 @@ def task_list(request):
                     "title": task.title,
                     "description": task.description,
                     "completed": task.completed,
-                    "created_at": task.created_at
+                    "created_at": task.created_at.isoformat()
                 }
                 for task in tasks
             ]
@@ -106,10 +105,7 @@ def task_list(request):
 
         return JsonResponse({
             "id": task.id,
-            "title": task.title,
-            "description": task.description,
-            "completed": task.completed,
-            "created_at": task.created_at
+            "title": task.title
         }, status=201)
 
     return JsonResponse(
@@ -181,5 +177,3 @@ def task_detail(request, task_id):
         })
 
     return JsonResponse({"error": "Method not allowed"}, status=405)
-
-
