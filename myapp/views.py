@@ -65,20 +65,16 @@ def echo(request):
 @csrf_exempt
 def task_list(request):
     if request.method == "GET":
-        tasks = Task.objects.all()
+        tasks = Task.objects.all().order_by("-created_at")
 
-        return JsonResponse({
-            "tasks": [
-                {
-                    "id": task.id,
-                    "title": task.title,
-                    "description": task.description,
-                    "completed": task.completed,
-                    "created_at": task.created_at.isoformat()
-                }
-                for task in tasks
-            ]
-        })
+        return JsonResponse([
+            {
+                "id": task.id,
+                "title": task.title
+            }
+            for task in tasks
+        ], safe=False)
+
 
     if request.method == "POST":
         try:
