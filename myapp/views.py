@@ -1,3 +1,4 @@
+from .serializers import TaskSerializer
 from .models import Task
 import json
 from django.views.decorators.csrf import csrf_exempt
@@ -66,15 +67,8 @@ def echo(request):
 def task_list(request):
     if request.method == "GET":
         tasks = Task.objects.all().order_by("-created_at")
-
-        return JsonResponse([
-            {
-                "id": task.id,
-                "title": task.title
-            }
-            for task in tasks
-        ], safe=False)
-
+        serializer = TaskSerializer(tasks, many=True)
+        return JsonResponse(serializer.data, safe=False)
 
     if request.method == "POST":
         try:
@@ -118,13 +112,8 @@ def task_detail(request, task_id):
         return JsonResponse({"error": "Task not found"}, status=404)
 
     if request.method == "GET":
-        return JsonResponse({
-            "id": task.id,
-            "title": task.title,
-            "description": task.description,
-            "completed": task.completed,
-            "created_at": task.created_at.isoformat()
-        })
+        serializer = TaskSerializer(task)
+        return JsonResponse(serializer.data)
 
     if request.method == "PUT":
         try:
