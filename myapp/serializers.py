@@ -3,6 +3,13 @@ from .models import Task
 
 
 class TaskSerializer(serializers.ModelSerializer):
+
+    title = serializers.CharField(
+        required=True,
+        allow_blank=False,
+        max_length=100
+    )
+
     class Meta:
         model = Task
-        fields = ['id', 'title', 'description', 'completed']
+        fields = "__all__"

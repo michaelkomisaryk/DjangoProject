@@ -18,7 +18,7 @@ def hello_with_age(request, name, age):
     })
 
 def greeting(request):
-    name= request.GET.get("name", "Guest")
+    name = request.GET.get("name", "Guest")
     uppercase = request.GET.get("uppercase", "false")
 
     message = f"Hello, {name}"
@@ -41,7 +41,10 @@ def status_view(request, code):
 @csrf_exempt
 def echo(request):
     if request.method == "POST":
-        data = json.loads(request.body)
+        try:
+            data = json.loads(request.body)
+        except json.JSONDecodeError:
+            return JsonResponse({"error": "Invalid JSON"}, status=400)
 
         if not isinstance(data, dict):
             return JsonResponse({"error": "Invalid data"}, status=400)
@@ -51,8 +54,8 @@ def echo(request):
         if not isinstance(title, str) or not title.strip():
             return JsonResponse({"error": "Title is required"}, status=400)
 
-        if len(title) >= 100:
-            return JsonResponse({"error": "Title must be shorter than 100 characters"}, status=400)
+        if len(title) > 100:
+            return JsonResponse({"error": "Title must not exceed 100 characters"}, status=400)
 
         description = data.get("description")
 
@@ -79,24 +82,17 @@ def task_list(request):
         if not isinstance(data, dict):
             return JsonResponse({"error": "Invalid data"}, status=400)
 
-        title = data.get("title")
-        description = data.get("description", "")
-
-        if not isinstance(title, str) or not title.strip():
-            return JsonResponse({"error": "Title is required"}, status=400)
-
-        if not isinstance(description, str):
-            return JsonResponse({"error": "Invalid description"}, status=400)
-
-        task = Task.objects.create(
-            title=title.strip(),
-            description=description.strip()
+        serializer = TaskSerializer(data=data)
+        if serializer.is_valid():
+            serializer.save()
+            return JsonResponse(
+                serializer.data,
+                status=201
+            )
+        return JsonResponse(
+            serializer.errors,
+            status=400
         )
-
-        return JsonResponse({
-            "id": task.id,
-            "title": task.title
-        }, status=201)
 
     return JsonResponse(
         {"error": "Method not allowed"},
@@ -131,8 +127,8 @@ def task_detail(request, task_id):
         if not isinstance(title, str) or not title.strip():
             return JsonResponse({"error": "Title is required"}, status=400)
 
-        if len(title.strip()) >= 100:
-            return JsonResponse({"error": "Title must be shorter than 100 characters"}, status=400)
+        if len(title.strip()) > 100:
+            return JsonResponse({"error": "Title must not exceed 100 characters"}, status=400)
 
         if not isinstance(description, str):
             return JsonResponse({"error": "Invalid description"}, status=400)
